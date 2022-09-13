@@ -297,6 +297,20 @@ carthage build --no-skip-current
 
 如果是动态库集成，资源就会位于第二个位置，但是要注意的是，在做动态库的时候，一定要把资源bundle加进去
 
+# 碰到的问题
+
+##### 1、dyld: Library not loaded 出错
+
+>  dyld: Library not loaded: @rpath/CarthageTestSDK.framework/CarthageTestSDK
+>  
+>  Referenced from: /Users/vipshop/Library/Developer/CoreSimulator/Devices/948C970C-2338-4BCB-A62D-E28A71C7A47B/data/Containers/Bundle/Application/AB8C53FC-9779-44EA-8E23-23E1E63C6E89/PodTest.app/PodTest
+>  
+>  Reason: image not found
+
+注意，Copy File 默认是Resources，需要改为framework
+
+
+![292326-20190129162845630-1808774664](https://user-images.githubusercontent.com/17972497/189866009-a157a36a-3d54-4bc1-818c-86a2fdfe5ceb.jpeg)
 
 参考：
 
