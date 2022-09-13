@@ -212,6 +212,92 @@ $(PROJECT_DIR)/Carthage/Build/iOS
 <img width="323" alt="292326-20190326110144892-967938254" src="https://user-images.githubusercontent.com/17972497/189863466-d4360a53-9fba-44f7-9d65-be2a5a4251ca.png">
 
 
+##### 2、将SDK的头文件公布出来
+将 WBOCRService.framework 的头文件拉出来，放在libs文件夹里面，注意，虽然是拉了出来，但文件的路径是和原来一样的。
+
+<img width="463" alt="292326-20190130193201406-880746870" src="https://user-images.githubusercontent.com/17972497/189863699-a45434f1-e2aa-4f24-9478-17fdd60f61a4.png">
+
+##### 3、配置你的framework
+
+1. 选择你的工程
+2. 选择framework所在的Target
+3. 选择Build Phases
+4. 点击Header左下角的+号把你要暴露的头文件添加到Public里面（默认添加到Project里面，用鼠标把它拽过去）
+5. 在Compile source里面添加实现的.m文件。由于没有.m文件，可以直接忽略掉
+6. 在Link Binary With Libraries 中，将libs的文件全部增加进去，同时，还需要将所有依赖的系统framework也增加进去。
+
+
+![292326-20190130194253753-114301205](https://user-images.githubusercontent.com/17972497/189863983-bfd6071a-ae0c-4854-9476-2ccc76b6d490.png)
+<img width="775" alt="292326-20190130194406258-455202827" src="https://user-images.githubusercontent.com/17972497/189864056-61f12d69-d596-4c3e-9e70-28d36a1714c2.png">
+
+##### 4、修改framework的Deployment Target
+
+改为和项目工程一样的支持版本，我这边是8.0。 一定要注意这里，要不然，编译会报错，当编译不报错时，低版本的系统会安装不了。报错类似：
+
+>ERROR: Install failed. Got error "ApplicationVerificationFailed" with code 0xe8008019: Failed to verify code signature of /private/var/installd/Library/Caches/com.apple.mobile.installd.staging/temp.xY9xAg/extracted/Payload/Spec.app/Frameworks/MGLiveDetect.framework : 0xe8008019 (The application does not have a valid signature.)Build step 'Execute shell' marked build as failureFinished: FAILURE
+
+##### 5、更改framework的名字
+不需要更改可以直接忽略。项目Target -> Build Setting -> Product Module Name/Produce Name ，改成 WBOCR
+
+<img width="800" alt="292326-20190130194704894-1016396056" src="https://user-images.githubusercontent.com/17972497/189864397-886e3c2a-55c8-417b-9f13-8e22847f978c.png">
+
+
+##### 6、配置类别和支持Bitcode
+在Build Settings的Linking的Other Linker Flags里加上 -all_load
+工程需要支持bitcode，需要在Other C Flags 里加上 -fembed-bitcode
+
+##### 7、分享你的工程
+选择 Manager Schemes，给WBOCRFrame勾上shared
+
+<img width="1035" alt="292326-20190130195016889-1417449551" src="https://user-images.githubusercontent.com/17972497/189864625-2d5e0f02-7a8b-4014-b31f-c0f8cb54634f.png">
+
+##### 8、生成framework并验证 
+到这里，基本上你已经成功了，那么我们来验证一下，我们cd到项目文件夹，运行
+
+```
+carthage build --no-skip-current
+```
+
+但是，我们发现，报错了。在终端上，会告诉我们，报错的日志输出在哪里
+
+<img width="570" alt="292326-20190130200400977-844666960" src="https://user-images.githubusercontent.com/17972497/189864891-f099f9db-e201-42b1-a075-9de17d3e9998.png">
+
+接下来，我们前往报错的日志，通过查看日志，是因为librecdetect.a文件需要支持Bitcode。
+<img width="881" alt="292326-20190130200442435-1999434528" src="https://user-images.githubusercontent.com/17972497/189864939-b7c303ae-2ab4-4918-987e-5ad34cf4dac2.png">
+
+最简单的解决方法，就是开启BitCode，如下图：
+
+<img width="818" alt="292326-20190130200728640-1317855681" src="https://user-images.githubusercontent.com/17972497/189865005-d742e3e4-a11b-4e43-b8c6-47be4058ef53.png">
+
+命令运行完成后，你会发现你的项目文件夹里面多了一个Carthage文件夹，这个就是我们需要的framework了，那么接下来，我们在本地验证一下。参照上面【[让你的项目支持Carthage](https://www.cnblogs.com/jys509/p/10334527.html#autoid-1-0-0)】的步骤。
+
+<img width="457" alt="292326-20190130202359695-1980716997" src="https://user-images.githubusercontent.com/17972497/189865095-50f2b43a-7173-4376-ba58-2e7f9cb9be2a.png">
+
+# 存在的问题
+
+使用动态库跑起来之后，我们发现，界面的图片资源不见了，我们在打动态库的时候，明明已经加了WBOCRService.bundle。通过代码验证分析，原来是SDK加载图片，写死了是从根目录读取，写法如：
+
+
+<img width="1049" alt="292326-20190130201356630-446564730" src="https://user-images.githubusercontent.com/17972497/189865233-270a19f3-08ee-49cc-89fb-9dbda17197ed.png">
+
+但我们打包成动态库之后，Bundle文件已经不在根目录了，根本就找不到。
+
+通过查资料，参照一下github上的开源库MJRefresh（https://github.com/CoderMJLee/MJRefresh）的写法，先读取存在类的Bundle路径，再找到图片的路径。这样，不管封装多少层，bundle图片资源都不会丢失。
+
+我们可以写在一个NSBundle的分类里，写法如下：
+
+
+<img width="941" alt="292326-20190130201752805-290335703" src="https://user-images.githubusercontent.com/17972497/189865399-3c598b27-6480-46e5-9f80-2d6801ae3647.png">
+
+ 目前，通过和腾讯的人沟通，资源包的问题已经解决，解决方案如下：
+
+>SDK里面对资源bundle加了一个判断：
+>1. main bundle 下是否存在WBOCRService.bundle，存在就直接使用
+>2. 如果1找不到，就会到SDK可执行文件对应的目录下面去找WBOCRService.bundle
+
+如果是动态库集成，资源就会位于第二个位置，但是要注意的是，在做动态库的时候，一定要把资源bundle加进去
+
+
 参考：
 
 [Carthage 让项目支持及使用，第三方静态库转为动态库](https://www.cnblogs.com/jys509/p/10334527.html)
