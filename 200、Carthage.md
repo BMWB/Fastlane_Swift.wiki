@@ -66,3 +66,154 @@ CocoaPods 为 app 的开发和库的发布过程增加了复杂性：
 5. 在Compile source里面添加实现的.m文件
 
 <img width="1041" alt="292326-20190130173835837-940249986" src="https://user-images.githubusercontent.com/17972497/189857377-d5e7022e-e370-4c10-a7ff-17f012d4764d.png">
+
+
+### 3、修改framework的Deployment Target 
+改为和项目工程一样的支持版本，我这边是8.0。 一定要注意这里，要不然，编译会报错，当编译不报错时，低版本的系统会安装不了。报错类似：
+
+>ERROR: Install failed. Got error "ApplicationVerificationFailed" with code 0xe8008019: Failed to verify code signature of /private/var/installd/Library/Caches/com.apple.mobile.installd.staging/temp.xY9xAg/extracted/Payload/Spec.app/Frameworks/MGLiveDetect.framework : 0xe8008019 (The application does not have a valid signature.)Build step 'Execute shell' marked build as failureFinished: FAILURE
+
+
+### 4、更改framework的名字
+不需要更改可以直接忽略。项目Target -> Build Setting -> Product Module Name/Produce Name ，改成 CarthageTestSDK
+
+<img width="804" alt="292326-20190130174910633-1219112075" src="https://user-images.githubusercontent.com/17972497/189858926-5d0613ed-a670-4afd-97a0-a20b9e4b5c02.png">
+
+### 5、配置类别和支持Bitcode
+如果你使用了类别，那么你需要在Build Settings的Linking的Other Linker Flags里加上 -all_load
+如果你想你的工程支持bitcode，需要在Other C Flags 里加上 -fembed-bitcode
+　　
+>以上都不需要，可以忽略这一步，跳到第5步。
+
+### 6、分享你的工程
+选择 Manager Schemes，给CarthageTestSDK勾上shared
+
+
+<img width="404" alt="292326-20190130185353176-507160706" src="https://user-images.githubusercontent.com/17972497/189859224-83eea3e2-8b42-4101-a0dd-d4c56e5e1249.png">
+
+# 本地验证
+
+到这里，基本上你已经成功了，那么我们来验证一下，我们cd到项目文件夹，运行
+ 
+```
+$ carthage build --no-skip-current
+```
+
+命令运行完成后，你会发现你的项目文件夹里面多了一个Carthage文件夹
+
+>Carthage->Build->iOS->CarthageTestSDK.framework
+
+### 1、把framework拖进工程中，点击copy
+
+<img width="730" alt="292326-20190130190641545-2039180398" src="https://user-images.githubusercontent.com/17972497/189861069-e5254299-cbad-4a43-915e-f7d07c3a8175.png">
+
+### 2、添加动态库
+
+target->Build Phases ->左上角+号 ->New Copy Files Phase 然后在Copy Files下 Destination选择Frameworks ->添加你自己的动态库
+
+<img width="788" alt="292326-20190130191019693-857968927" src="https://user-images.githubusercontent.com/17972497/189861314-65f04e29-6b91-4d5a-9dca-f4654f626c44.png">
+
+### 3、测试验证成功
+我们首先编译一下,没报错，导入头文件，正常输出，编译成功。验证成功。
+
+<img width="811" alt="292326-20190130190906096-242822915" src="https://user-images.githubusercontent.com/17972497/189861529-891ead70-a04d-41c8-9073-230ef47dafcc.png">
+
+### 4、发布并打上Tag
+将代码上传到git上面，Carthage -> Build 目录是不需要上传的。
+
+```
+git tag 0.1.0
+git push --tags
+```
+至此你的库以及支持 Carthage 了，可以让其他开发者使用 Carthage 来管理你的项目依赖了。
+
+# 使用Carthage
+
+##### 1、先进入到项目所有的文件夹
+
+```
+$ cd 项目路径
+```
+
+##### 2、创建一个空的Carthage文件
+
+
+```
+$ touch Cartfile
+```
+
+##### 3、编辑cartfile文件，添加要依赖的框架
+
+
+```
+github "https://github.com/AFNetworking/AFNetworking"
+```
+
+指定版本可以这样
+
+
+```
+github "https://github.com/AFNetworking/AFNetworking" ~> 1.1.9
+```
+
+##### 4、保存并关闭cartfile文件，进行安装
+
+
+```
+$ carthage update --no-use-binaries --platform ios
+```
+>--platform ios ：限定只有iOS平台
+
+安装完之后根目录会出现一个叫Carthage的文件夹，里面包含Build和Checkouts两个文件夹。
+
+Build：iOS路径下的就是framework包，需要自行引用进来。
+
+Checkouts：是从Github上获取来的源码，所以理论上来说你在这个文件夹里对源码进行任何的修改，再次执行 carthage build 就会根据这里的源码打包出相应的framework出来。
+
+>**但需要注意的是当每次执行carthage update后这里的源码又被覆盖了。所以你有特别需要修改的地方可以加例外防止覆盖!!!! 重要**
+
+##### 5、项目Target -> Build Setting -> Search Paths -> Framework Search Paths添加。这一步，感觉【carthage update】之后，默认会有了，有的话跳到第6步。
+
+```
+$(PROJECT_DIR)/Carthage/Build/iOS
+```
+
+##### 6、项目Target -> General最底下的Linked Frameworks and Libraries里手动添加【Add Other...】需要用的framework.
+
+##### 7、项目Target -> Build Phases -> '+' -> New Run Script Phase, 添加脚本 。这一步可以不操作，直接操作第8步；第7步和第8步只需要操作其中一步就可以了。
+
+```
+/usr/local/bin/Carthage copy-frameworks
+
+```
+同时要注意，添加【input Files】,如：$(SRCROOT)/Carthage/Build/iOS/AFNetworking.framework 。
+
+<img width="790" alt="292326-20190129194346261-516402581" src="https://user-images.githubusercontent.com/17972497/189862512-9a86a311-5485-44cd-bec5-373d30865bb8.png">
+
+如果不添加【input Files】，会报 dyld: Library not loaded 出错
+
+8、【注：第7步操作了，这一步跳过】不想通过脚本并且【input Files】的方式添加路径的话，可以通过【Copy File】的方式来添加，项目Target -> Build Phases -> '+' -> New Copy File Phase, 添加Copy文件
+
+![292326-20190129194721281-2140702816](https://user-images.githubusercontent.com/17972497/189862663-aa59037e-d1fe-4332-a582-940ddcd66231.jpeg)
+
+# 第三方静态库转为动态库
+
+由于动态库不会增加ipa的包大小，因而将第三方的静态库转为动态库也是很有必要的。下面就腾讯的人脸识别SDK做验证。官网文档：https://cloud.tencent.com/document/product/655/13825。
+
+需要SDK的话，可以直接找腾讯的相关人员拿。我拿到sdk包（iOS_OCR_SDK_V2.2.0），是可以直接跑起来，相关代码结构如下：
+
+<img width="858" alt="292326-20190130192148497-243477002" src="https://user-images.githubusercontent.com/17972497/189863268-a854f47c-d2f6-42c7-a050-7d03dce465fc.png">
+
+以下的步骤，和上面【让你的项目支持Carthage】差不多，具体配图看上面。
+
+##### 1、创建Framework
+在已有的工程上，新建一个Target。项目-> File -> New -> Target , 选择Framework ，命名为 WBOCRFramework ，并删除创建多出来的 WBOCRFramework.h
+
+<img width="323" alt="292326-20190326110144892-967938254" src="https://user-images.githubusercontent.com/17972497/189863466-d4360a53-9fba-44f7-9d65-be2a5a4251ca.png">
+
+
+参考：
+
+[Carthage 让项目支持及使用，第三方静态库转为动态库](https://www.cnblogs.com/jys509/p/10334527.html)
+
+[官网]( https://github.com/Carthage/Carthage)
