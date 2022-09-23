@@ -1,15 +1,3 @@
----
-layout:     post
-title:      "MQTT 控制报文 MQTT Control Packets"
-subtitle:   "MQTT 控制报文 MQTT Control Packets"
-date:       2020-6-4
-author:     "WTJ"
-header-img: "img/post-bg-os-metro.jpg"
-catalog: true
-tags:
-    - MQTT
----
-
 
 # 第三章 MQTT控制报文 MQTT Control Packets
 
