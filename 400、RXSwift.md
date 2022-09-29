@@ -328,16 +328,19 @@ disposable.dispose()
 * Observable<OnePieceEpisode> 《海贼王》动漫
 
     你也可以把《海贼王》的动漫看作是一个序列。然后当《海贼王》更新一集时，我们就立即观看这一集。
-    ![OnePiece](https://user-images.githubusercontent.com/17972497/192998426-60a2063b-4a6a-43d5-b92a-077d43d6dac7.png)
+   
+   ![OnePiece](https://user-images.githubusercontent.com/17972497/192998426-60a2063b-4a6a-43d5-b92a-077d43d6dac7.png)
 
 * Observable<JSON> JSON
 
     你可以把网络请求的返回的 JSON 看作是一个序列。然后当取到 JSON 时，将它打印出来。
+    
     ![JSON](https://user-images.githubusercontent.com/17972497/192998459-031ef94d-589c-41a0-93aa-74b60a76f1b4.png)
 
 * Observable<Void> 任务回调
 
     你可以把任务回调看作是一个序列。当任务结束后，提示用户任务已完成。
+    
     ![Callback](https://user-images.githubusercontent.com/17972497/192998501-dc945c15-be61-4ad4-9f1e-4a7391f14014.png)
 
 #### 如何创建序列
@@ -847,19 +850,27 @@ ControlEvent 专门用于描述 UI 控件所产生的事件，它具有以下特
 在 Observable 章节，我们举了个几个例子来介绍什么是可监听序列。那么我们还是用这几个例子来解释一下什么是观察者：
 
 * 当室温高于 33 度时，打开空调降温
+ 
  ![Temperature (1)](https://user-images.githubusercontent.com/17972497/193030421-f8bf0a40-e4e0-4c0d-9cc7-f180324a3b2f.png)
+
 打开空调降温就是观察者 Observer<Double>。
 
 * 当《海贼王》更新一集时，我们就立即观看这一集
+
 ![OnePiece (1)](https://user-images.githubusercontent.com/17972497/193030621-1e800717-ebb3-420b-8d14-171a1f2975ea.png)
+
 观看这一集就是观察者 Observer<OnePieceEpisode>。
 
 * 当取到 JSON 时，将它打印出来
+
 ![JSON](https://user-images.githubusercontent.com/17972497/193030809-85c8eb0c-d8d8-49f3-a0ff-e1bcf68b37f5.png)
+
 将它打印出来就是观察者 Observer<JSON>
 
 * 当任务结束后，提示用户任务已完成
+
 ![Callback](https://user-images.githubusercontent.com/17972497/193031114-0cb86a8d-c423-4566-8474-c90e69bd95e4.png)
+
 提示用户任务已完成就是观察者 Observer<Void>
 
 #### 如何创建观察者
