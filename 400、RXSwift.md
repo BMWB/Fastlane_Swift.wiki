@@ -320,6 +320,22 @@ disposable.dispose()
 
 * Observable<Double> 温度
 
-你可以将温度看作是一个序列，然后监测这个温度值，最后对这个值做出响应。例如：当室温高于 33 度时，打开空调降温。
+    你可以将温度看作是一个序列，然后监测这个温度值，最后对这个值做出响应。例如：当室温高于 33 度时，打开空调降温。
 
 ![Temperature](https://user-images.githubusercontent.com/17972497/192997729-7c0dbb0a-0b49-4b40-89d5-9e1bc7405bab.png)
+
+* Observable<OnePieceEpisode> 《海贼王》动漫
+
+    你也可以把《海贼王》的动漫看作是一个序列。然后当《海贼王》更新一集时，我们就立即观看这一集。
+![OnePiece](https://user-images.githubusercontent.com/17972497/192998426-60a2063b-4a6a-43d5-b92a-077d43d6dac7.png)
+
+* Observable<JSON> JSON
+
+    你可以把网络请求的返回的 JSON 看作是一个序列。然后当取到 JSON 时，将它打印出来。
+![JSON](https://user-images.githubusercontent.com/17972497/192998459-031ef94d-589c-41a0-93aa-74b60a76f1b4.png)
+
+* Observable<Void> 任务回调
+
+    你可以把任务回调看作是一个序列。当任务结束后，提示用户任务已完成。
+![Callback](https://user-images.githubusercontent.com/17972497/192998501-dc945c15-be61-4ad4-9f1e-4a7391f14014.png)
+
