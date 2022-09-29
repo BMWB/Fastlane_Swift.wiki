@@ -278,3 +278,48 @@ Observable.zip(
 这一章主要介绍 RxSwift 的核心内容：
 ![RxSwiftCore](https://user-images.githubusercontent.com/17972497/192995741-50477171-d57c-44d3-a3eb-925359c1e523.png)
 
+* Observable - 产生事件
+* Observer - 响应事件
+* Operator - 创建变化组合事件
+* Disposable - 管理绑定（订阅）的生命周期
+* Schedulers - 线程队列调配
+
+```
+// Observable<String>
+let text = usernameOutlet.rx.text.orEmpty.asObservable()
+
+// Observable<Bool>
+let passwordValid = text
+    // Operator
+    .map { $0.count >= minimalUsernameLength }
+
+// Observer<Bool>
+let observer = passwordValidOutlet.rx.isHidden
+
+// Disposable
+let disposable = passwordValid
+    // Scheduler 用于控制任务在那个线程队列运行
+    .subscribeOn(MainScheduler.instance)
+    .observeOn(MainScheduler.instance)
+    .bind(to: observer)
+
+
+...
+
+// 取消绑定，你可以在退出页面时取消绑定
+disposable.dispose()
+```
+
+### Observable - 可监听序列
+
+![Obervable](https://user-images.githubusercontent.com/17972497/192997707-3645e84f-ef04-41fc-b2db-e1558187e3aa.png)
+
+
+#### 所有的事物都是序列
+之前我们提到，Observable 可以用于描述元素异步产生的序列。这样我们生活中许多事物都可以通过它来表示，例如：
+
+* Observable<Double> 温度
+
+你可以将温度看作是一个序列，然后监测这个温度值，最后对这个值做出响应。例如：当室温高于 33 度时，打开空调降温。
+
+![Temperature](https://user-images.githubusercontent.com/17972497/192997729-7c0dbb0a-0b49-4b40-89d5-9e1bc7405bab.png)
