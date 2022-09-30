@@ -1201,3 +1201,213 @@ Subscription: 2 Event: next(🅰️)
 Subscription: 1 Event: next(🅱️)
 Subscription: 2 Event: next(🅱️)
 ```
+
+##### BehaviorSubject
+
+<img width="313" alt="BehaviorSubject" src="https://user-images.githubusercontent.com/17972497/193174608-6ff2b47c-2245-46fb-bcd5-914373319bbd.png">
+
+当观察者对 BehaviorSubject 进行订阅时，它会将源 Observable 中最新的元素发送出来（如果不存在最新的元素，就发出默认元素）。然后将随后产生的元素发送出来。
+
+<img width="313" alt="BehaviorSubject1" src="https://user-images.githubusercontent.com/17972497/193174682-9f7f1ac9-e9af-4a24-b198-f889a7ede9a5.png">
+
+
+如果源 Observable 因为产生了一个 error 事件而中止， BehaviorSubject 就不会发出任何元素，而是将这个 error 事件发送出来。
+
+演示
+
+```
+let disposeBag = DisposeBag()
+let subject = BehaviorSubject(value: "🔴")
+
+subject
+  .subscribe { print("Subscription: 1 Event:", $0) }
+  .disposed(by: disposeBag)
+
+subject.onNext("🐶")
+subject.onNext("🐱")
+
+subject
+  .subscribe { print("Subscription: 2 Event:", $0) }
+  .disposed(by: disposeBag)
+
+subject.onNext("🅰️")
+subject.onNext("🅱️")
+
+subject
+  .subscribe { print("Subscription: 3 Event:", $0) }
+  .disposed(by: disposeBag)
+
+subject.onNext("🍐")
+subject.onNext("🍊")
+```
+
+输出结果：
+
+```
+Subscription: 1 Event: next(🔴)
+Subscription: 1 Event: next(🐶)
+Subscription: 1 Event: next(🐱)
+Subscription: 2 Event: next(🐱)
+Subscription: 1 Event: next(🅰️)
+Subscription: 2 Event: next(🅰️)
+Subscription: 1 Event: next(🅱️)
+Subscription: 2 Event: next(🅱️)
+Subscription: 3 Event: next(🅱️)
+Subscription: 1 Event: next(🍐)
+Subscription: 2 Event: next(🍐)
+Subscription: 3 Event: next(🍐)
+Subscription: 1 Event: next(🍊)
+Subscription: 2 Event: next(🍊)
+Subscription: 3 Event: next(🍊)
+```
+
+##### ControlProperty
+
+ControlProperty 专门用于描述 UI 控件属性的，它具有以下特征：
+
+* 不会产生 error 事件
+* 一定在 MainScheduler 订阅（主线程订阅）
+* 一定在 MainScheduler 监听（主线程监听）
+* 共享附加作用
+
+#### Operator - 操作符
+![Operator](https://user-images.githubusercontent.com/17972497/193175329-2b4a21de-6e35-4424-ab7c-91ad1a5e4628.png)
+
+操作符可以帮助大家创建新的序列，或者变化组合原有的序列，从而生成一个新的序列。
+
+我们之前在输入验证例子中就多次运用到操作符。例如，通过 map 方法将输入的用户名，转换为用户名是否有效。然后用这个转化后来的序列来控制红色提示语是否隐藏。我们还通过 combineLatest 方法，将用户名是否有效和密码是否有效合并成两者是否同时有效。然后用这个合成后来的序列来控制按钮是否可点击。
+
+这里 map 和 combineLatest 都是操作符，它们可以帮助我们构建所需要的序列。现在，我们再来看几个例子：
+
+##### filter - 过滤
+
+![filter](https://user-images.githubusercontent.com/17972497/193175859-c555ebeb-c7af-4a25-b878-58a4f9be5556.png)
+
+你可以用 filter 创建一个新的序列。这个序列只发出温度大于 33 度的元素。
+
+##### map - 转换
+
+![map](https://user-images.githubusercontent.com/17972497/193175934-c82c0108-b38b-485c-a1ad-3cebeb9935aa.png)
+
+你可以用 [map](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/map.html) 创建一个新的序列。这个序列将原有的 JSON 转换成 Model 。这种转换实际上就是解析 JSON 。
+
+##### zip - 配对
+
+![zip](https://user-images.githubusercontent.com/17972497/193176105-f27afc73-ee54-4362-b74f-6abca7db0bd1.png)
+
+你可以用 zip 来合成一个新的序列。这个序列将汉堡序列的元素和薯条序列的元素配对后，生成一个新的套餐序列。
+
+##### 如何使用操作符
+
+使用操作符是非常容易的。你可以直接调用实例方法，或者静态方法：
+
+**温度过滤**
+
+```
+// 温度
+let rxTemperature: Observable<Double> = ...
+
+// filter 操作符
+rxTemperature.filter { temperature in temperature > 33 }
+    .subscribe(onNext: { temperature in
+        print("高温：\(temperature)度")
+    })
+    .disposed(by: disposeBag)
+```
+
+**解析 JSON**
+
+```
+// JSON
+let json: Observable<JSON> = ...
+
+// map 操作符
+json.map(Model.init)
+    .subscribe(onNext: { model in
+        print("取得 Model: \(model)")
+    })
+    .disposed(by: disposeBag)
+```
+
+**合成套餐**
+
+```
+// 汉堡
+let rxHamburg: Observable<Hamburg> = ...
+// 薯条
+let rxFrenchFries: Observable<FrenchFries> = ...
+
+// zip 操作符
+Observable.zip(rxHamburg, rxFrenchFries)
+    .subscribe(onNext: { (hamburg, frenchFries) in
+        print("取得汉堡: \(hamburg) 和薯条：\(frenchFries)")
+    })
+    .disposed(by: disposeBag)
+```
+
+##### 决策树
+Rx 提供了充分的操作符来帮我们创建序列。当然如果内置操作符无法满足你的需求时，你还可以创建自定义的操作符。
+
+如果你不确定该如何选择操作符，可以参考 决策树。它会引导你找出合适的操作符。
+
+##### 操作符列表
+
+这里提供一个操作符列表，它们就好比是26个英文字母。你如果要将它们的作用全部都发挥出来，是需要学习如何将它们连成一个句子的：
+
+* [amb](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/amb.html)
+* [buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html)
+* [catchError](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/catchError.html)
+* [combineLatest](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/combineLatest.html)
+* [concat](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/concat.html)
+* [concatMap](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/concatMap.html)
+* [connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html)
+* [create](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/create.html)
+* [debounce](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/debounce.html)
+* [debug](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/debug.html)
+* [deferred](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/deferred.html)
+* [delay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delay.html)
+* [delaySubscription](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delaySubscription.html)
+* [dematerialize](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/dematerialize.html)
+* [distinctUntilChanged](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/distinctUntilChanged.html)
+* [do](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/do.html)
+* [elementAt](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/elementAt.html)
+* [empty](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/empty.html)
+* [error](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/error.html)
+* [filter](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/filter.html)
+* [flatMap](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/flatMap.html)
+* [flatMapLatest](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/flatMapLatest.html)
+* [from](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/from.html)
+* [groupBy](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/groupBy.html)
+* [ignoreElements](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/ignoreElements.html)
+* [interval](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/interval.html)
+* [just](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/just.html)
+* [map](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/map.html)
+* [merge](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/merge.html)
+* [materialize](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/materialize.html)
+* [never](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/never.html)
+* [observeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/observeOn.html)
+* [publish](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/publish.html)
+* [reduce](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/reduce.html)
+* [refCount](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/refCount.html)
+* [repeatElement](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/repeatElement.html)
+* [replay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/replay.html)
+* [retry](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/retry.html)
+* [sample](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/sample.html)
+* [scan](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/scan.html)
+* [shareReplay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/shareReplay.html)
+* [single](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/single.html)
+* [skip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skip.html)
+* [skipUntil](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipUntil.html)
+* [skipWhile](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipWhile.html)
+* [startWith](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/startWith.html)
+* [subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html)
+* [take](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/take.html)
+* [takeLast](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeLast.html)
+* [takeUntil](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeUntil.html)
+* [takeWhile](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeWhile.html)
+* [timeout](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timeout.html)
+* [timer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timer.html)
+* [using](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/using.html)
+* [window](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/window.html)
+* [withLatestFrom](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/withLatestFrom.html)
+* [zip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/zip.html)
