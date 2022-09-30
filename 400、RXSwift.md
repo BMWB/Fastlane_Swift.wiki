@@ -1497,7 +1497,7 @@ override func viewDidLoad() {
 
 ##### takeUntil
 
-![DisposeBag](https://user-images.githubusercontent.com/17972497/193231977-ce34da02-3635-4938-8b36-ada18e6e6d59.png)
+![TakeUntil](https://user-images.githubusercontent.com/17972497/193244217-f73d7747-98e2-4e2d-a8c4-4d59fb46b99d.png)
 
 
 另外一种实现自动取消订阅的方法就是使用 takeUntil 操作符，上面那个输入验证的演示代码也可以通过使用 takeUntil 来实现：
