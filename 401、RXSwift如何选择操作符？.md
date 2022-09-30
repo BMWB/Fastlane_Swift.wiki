@@ -30,14 +30,14 @@ let id = Observable<Int>.create { observer in
 #### 经过一段延时：[timer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timer.html)
 
 >创建一个 Observable 在一段延时后，产生唯一的一个元素
+<img width="640" alt="timer" src="https://user-images.githubusercontent.com/17972497/193251398-cd40b5f6-0cb5-4637-85d9-5ed960bf9acd.png">
 
-<img width="313" alt="just" src="https://user-images.githubusercontent.com/17972497/193250593-57738a9c-426a-4996-90a1-c20a01773636.png">
 
 timer 操作符将创建一个 Observable，它在经过设定的一段时间后，产生唯一的一个元素。
 
 这里存在其他版本的 timer 操作符。
 
-<img width="313" alt="just" src="https://user-images.githubusercontent.com/17972497/193250775-d63e7ef8-a2ce-4058-aae0-c5778d841305.png">
+![timer1-2](https://user-images.githubusercontent.com/17972497/193251422-7a1ed5fa-d91c-4e05-bb3e-75c69ab0d05f.png)
 
 创建一个 Observable 在一段延时后，每隔一段时间产生一个元素
 
