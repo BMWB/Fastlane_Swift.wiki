@@ -1439,3 +1439,4 @@ override func viewWillDisappear(_ animated: Bool) {
 
 ##### DisposeBag - 清除包
 
+![DisposeBag](https://user-images.githubusercontent.com/17972497/193207885-bd261260-4f0a-4966-a7d2-cd93cb079e40.png)
