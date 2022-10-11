@@ -214,3 +214,4 @@ App Store Server 接口标准：
 https://developer.apple.com/documentation/appstoreserverapi?language=_9
 https://juejin.cn/post/6974733392260644895#heading-12
 https://juejin.cn/post/7096063372159877150
+[【WWDC21 10174】 IAP 后台通信优化与实践 － 小专栏.pdf](https://github.com/BMWB/Fastlane_Swift/files/9753497/WWDC21.10174.IAP.pdf)
