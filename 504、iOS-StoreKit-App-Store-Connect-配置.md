@@ -28,16 +28,19 @@
 * 订阅状态 API
 * 应用内购买历史记录 API
 
-![374a969ff2e9475ca54536faff778ea5~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195088820-05ae97d4-17b7-4639-95c1-8c4876ecb37a.jpeg)
+
+![195088820-05ae97d4-17b7-4639-95c1-8c4876ecb37a](https://user-images.githubusercontent.com/17972497/195234224-3a9e0c0c-354e-4980-89f5-ae9165d07fff.png)
 
 App Store server notifications 新增沙盒环境的回调 URL 配置！
 这个测试以后就方便啦~
 
-![d6e4651bfdad49f28b665a7f079a31ef~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195089008-6d61e25b-51f7-4c27-a3f4-89260729a352.jpeg)
+![195089008-6d61e25b-51f7-4c27-a3f4-89260729a352](https://user-images.githubusercontent.com/17972497/195234264-6de82d7b-3e05-4651-8292-e5027f015206.png)
+
 
 App Store server notifications 设置 URL 支持 V1 或者 V2 配置，因为 V2 变动比较大，所以就增加了一个新的版本，不知道明年会不会有 V3？ -.-
 
-![2f89c4165a3b45309fc3438f9124cd6a~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195089184-8161dad4-83ab-48eb-9c03-b27979234247.jpeg)
+![195089184-8161dad4-83ab-48eb-9c03-b27979234247](https://user-images.githubusercontent.com/17972497/195234301-24cd95f8-025e-4d0e-a1be-8b3bf4f76347.png)
+
 
 沙盒测试：
 
@@ -48,15 +51,15 @@ App Store server notifications 设置 URL 支持 V1 或者 V2 配置，因为 V2
 
 清历史购买记录:
 
-![9bf72517f32b4ebaae3d53025dc69a14~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195089296-c20ab414-4b8b-43f6-8466-a45fcc9a553a.jpeg)
+![195089296-c20ab414-4b8b-43f6-8466-a45fcc9a553a](https://user-images.githubusercontent.com/17972497/195234357-7ae189c4-81bd-4918-b628-b93990c7d617.png)
 
 改帐号所在地区:
 
-![14e8b9c782464c6183a4d17d1dc450c5~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195089540-d4d0ca78-8940-4122-91d3-c52575a6ae4d.jpeg)
+![195089540-d4d0ca78-8940-4122-91d3-c52575a6ae4d](https://user-images.githubusercontent.com/17972497/195234389-aa540ea3-8987-4c7c-b05b-c15af3a13f2c.png)
 
 测试订阅过期时间更多选择：
 
-![13fc242c211247b3886bb4b37382870e~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195089802-8f1df25b-3c20-47c2-93d3-ca4f34da4f25.jpeg)
+![195089802-8f1df25b-3c20-47c2-93d3-ca4f34da4f25](https://user-images.githubusercontent.com/17972497/195234434-af454d46-2007-4a82-8f03-1496bbe4d1cc.png)
 
 参考：
 https://juejin.cn/post/6974733392260644895#heading-21
