@@ -22,8 +22,7 @@
 
 沙盒测试环境
 
-![edbfbae5038447a8b7b2ef3a2132415f~tplv-k3u1fbpfcp-zoom-in-crop-mark-3024-0-0-0 image](https://user-images.githubusercontent.com/17972497/195088852-9ef77b1e-56d0-4c6b-a5e6-50be88214719.jpeg)
-
+![195088852-9ef77b1e-56d0-4c6b-a5e6-50be88214719](https://user-images.githubusercontent.com/17972497/195233441-b6c00ea2-3dc4-465a-826d-4e553d7b7df9.png)
 
 * 更新现有沙盒账号
 * 订阅状态 API
