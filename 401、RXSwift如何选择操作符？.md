@@ -183,20 +183,244 @@ interval 操作符将创建一个 Observable，它每隔一段设定的时间，
 
 #### 一个空序列，只有一个完成事件：[empty](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/empty.html)
 
+创建一个空 Observable
 
+<img width="313" alt="empty" src="https://user-images.githubusercontent.com/17972497/196015162-eca18207-bc68-4ca0-932d-56760a05f1b1.png">
 
+empty 操作符将创建一个 Observable，这个 Observable 只有一个完成事件。
+
+演示:
+
+创建一个空 Observable：
+
+```
+let id = Observable<Int>.empty()
+
+```
+它相当于：
+
+```
+let id = Observable<Int>.create { observer in
+    observer.onCompleted()
+    return Disposables.create()
+}
+
+```
 
 #### 一个任何事件都没有产生的序列：[never](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/never.html)
+
+创建一个永远不会发出元素的 Observable
+
+<img width="313" alt="never" src="https://user-images.githubusercontent.com/17972497/196015210-2e4987b5-ee91-4b56-a4cc-afea6afd7c46.png">
+
+never 操作符将创建一个 Observable，这个 Observable 不会产生任何事件。
+
+演示:
+
+创建一个不会产生任何事件的 Observable：
+
+```
+let id = Observable<Int>.never()
+```
+
+它相当于：
+
+```
+let id = Observable<Int>.create { observer in
+    return Disposables.create()
+}
+```
 
 
 ### 我想要创建一个 Observable 通过组合其他的 Observables
 
 #### 任意一个 Observable 产生了元素，就发出这个元素：[merge](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/merge.html)
+
+将多个 Observables 合并成一个
+
+![merge](https://user-images.githubusercontent.com/17972497/196015231-b9b29fbd-0204-4a85-98ce-fcd4b1d59f08.png)
+
+通过使用 merge 操作符你可以将多个 Observables 合并成一个，当某一个 Observable 发出一个元素时，他就将这个元素发出。
+
+如果，某一个 Observable 发出一个 onError 事件，那么被合并的 Observable 也会将它发出，并且立即终止序列。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+
+let subject1 = PublishSubject<String>()
+let subject2 = PublishSubject<String>()
+
+Observable.of(subject1, subject2)
+    .merge()
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+subject1.onNext("🅰️")
+
+subject1.onNext("🅱️")
+
+subject2.onNext("①")
+
+subject2.onNext("②")
+
+subject1.onNext("🆎")
+
+subject2.onNext("③")
+
+```
+
+输出结果：
+
+```
+🅰️
+🅱️
+①
+②
+🆎
+③
+```
+
+
 #### 让这些 Observables 一个接一个的发出元素，当上一个 Observable 元素发送完毕后，下一个 Observable 才能开始发出元素：[concat](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/concat.html)
+
+让两个或多个 Observables 按顺序串连起来
+
+![concat](https://user-images.githubusercontent.com/17972497/196015285-f812ca1b-b033-48e9-a7db-aa61f1d5b886.png)
+
+concat 操作符将多个 Observables 按顺序串联起来，当前一个 Observable 元素发送完毕后，后一个 Observable 才可以开始发出元素。
+
+concat 将等待前一个 Observable 产生完成事件后，才对后一个 Observable 进行订阅。如果后一个是“热” Observable ，在它前一个 Observable 产生完成事件前，所产生的元素将不会被发送出来。
+
+[startWith](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/startWith.html) 和它十分相似。但是 [startWith](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/startWith.html) 不是在后面添加元素，而是在前面插入元素。
+
+[merge](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/merge.html) 和它也是十分相似。[merge](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/merge.html) 并不是将多个 Observables 按顺序串联起来，而是将他们合并到一起，不需要 Observables 按先后顺序发出元素。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+
+let subject1 = BehaviorSubject(value: "🍎")
+let subject2 = BehaviorSubject(value: "🐶")
+
+let subject = BehaviorSubject(value: subject1)
+
+subject
+    .asObservable()
+    .concat()
+    .subscribe { print($0) }
+    .disposed(by: disposeBag)
+
+subject1.onNext("🍐")
+subject1.onNext("🍊")
+
+subject.onNext(subject2)
+
+subject2.onNext("I would be ignored")
+subject2.onNext("🐱")
+
+subject1.onCompleted()
+
+subject2.onNext("🐭")
+
+```
+
+输出结果：
+
+```
+next(🍎)
+next(🍐)
+next(🍊)
+next(🐱)
+next(🐭)
+```
+
 #### 组合多个 Observables 的元素
-#### 当每一个 Observable 都发出一个新的元素：[zip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/zip.html)
-#### 当任意一个 Observable 发出一个新的元素：[combineLatest](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/combineLatest.html)
+##### 当每一个 Observable 都发出一个新的元素：[zip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/zip.html)
+
+通过一个函数将多个 Observables 的元素组合起来，然后将每一个组合的结果发出来
+
+![zip](https://user-images.githubusercontent.com/17972497/196015348-b338a5a0-0ad9-4707-beb6-dae7745804c1.png)
+
+zip 操作符将多个(最多不超过8个) Observables 的元素通过一个函数组合起来，然后将这个组合的结果发出来。它会严格的按照序列的索引数进行组合。例如，返回的 Observable 的第一个元素，是由每一个源 Observables 的第一个元素组合出来的。它的第二个元素 ，是由每一个源 Observables 的第二个元素组合出来的。它的第三个元素 ，是由每一个源 Observables 的第三个元素组合出来的，以此类推。它的元素数量等于源 Observables 中元素数量最少的那个。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+let first = PublishSubject<String>()
+let second = PublishSubject<String>()
+
+Observable.zip(first, second) { $0 + $1 }
+          .subscribe(onNext: { print($0) })
+          .disposed(by: disposeBag)
+
+first.onNext("1")
+second.onNext("A")
+first.onNext("2")
+second.onNext("B")
+second.onNext("C")
+second.onNext("D")
+first.onNext("3")
+first.onNext("4")
+
+```
+
+输出结果：
+
+```
+1A
+2B
+3C
+4D
+```
+
+##### 当任意一个 Observable 发出一个新的元素：[combineLatest](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/combineLatest.html)
  
+当多个 Observables 中任何一个发出一个元素，就发出一个元素。这个元素是由这些 Observables 中最新的元素，通过一个函数组合起来的
+
+![combineLatest](https://user-images.githubusercontent.com/17972497/196015545-8a1de2de-66e8-44d1-9a85-16035b639d49.png)
+
+combineLatest 操作符将多个 Observables 中最新的元素通过一个函数组合起来，然后将这个组合的结果发出来。这些源 Observables 中任何一个发出一个元素，他都会发出一个元素（前提是，这些 Observables 曾经都发出过元素）。
+
+演示：
+
+tips: 可与 [zip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/zip.html) 比较学习
+
+```
+let disposeBag = DisposeBag()
+
+let first = PublishSubject<String>()
+let second = PublishSubject<String>()
+
+Observable.combineLatest(first, second) { $0 + $1 }
+          .subscribe(onNext: { print($0) })
+          .disposed(by: disposeBag)
+
+first.onNext("1")
+second.onNext("A")
+first.onNext("2")
+second.onNext("B")
+second.onNext("C")
+second.onNext("D")
+first.onNext("3")
+first.onNext("4")
+
+```
+
+输出结果：
+
+```
+1A
+2A
+2B
+2C
+2D
+3D
+4D
+```
 
 ### 我想要转换 Observable 的元素后，再将它们发出来
 
