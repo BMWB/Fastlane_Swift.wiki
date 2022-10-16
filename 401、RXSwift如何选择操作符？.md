@@ -808,6 +808,7 @@ Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
 #### 仅仅发出第 n 个元素：[elementAt](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/elementAt.html)
 
 只发出 Observable 中的第 n 个元素
+
 ![elementAt](https://user-images.githubusercontent.com/17972497/196016419-f38d9229-f991-485f-beaa-3b4d56059b8c.png)
 
 elementAt 操作符将拉取 Observable 序列中指定索引数的元素，然后将它作为唯一的元素发出。
@@ -1533,6 +1534,7 @@ Subscription 3:, Event: 6
 #### 并且，一旦所有观察者取消观察，他就被释放掉：[refCount](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/refCount.html)
 
 将可被连接的 Observable 转换为普通 Observable
+
 <img width="313" alt="refCount" src="https://user-images.githubusercontent.com/17972497/196025140-20add3e2-adb1-457a-bf18-0588b2d97a86.png">
 
 可被连接的 Observable 和普通的 Observable 十分相似，不过在被订阅后不会发出元素，直到 [connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html) 操作符被应用为止。这样一来你可以控制 Observable 在什么时候开始发出元素。
