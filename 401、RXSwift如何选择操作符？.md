@@ -425,30 +425,297 @@ first.onNext("4")
 ### 我想要转换 Observable 的元素后，再将它们发出来
 
 #### 对每个元素直接转换：[map](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/map.html)
+
+通过一个转换函数，将 Observable 的每个元素转换一遍
+
+![map](https://user-images.githubusercontent.com/17972497/196015659-e19c374c-00ad-4093-b5a8-8dd52617d6e6.png)
+
+map 操作符将源 Observable 的每个元素应用你提供的转换方法，然后返回含有转换结果的 Observable。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+Observable.of(1, 2, 3)
+    .map { $0 * 10 }
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+10
+20
+30
+```
+
 #### 转换到另一个 Observable：[flatMap](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/flatMap.html)
+
+将 Observable 的元素转换成其他的 Observable，然后将这些 Observables 合并
+
+![flatMap](https://user-images.githubusercontent.com/17972497/196015731-cb1ec57e-7a94-4bf4-8802-0239cf27ef02.png)
+
+flatMap 操作符将源 Observable 的每一个元素应用一个转换方法，将他们转换成 Observables。 然后将这些 Observables 的元素合并之后再发送出来。
+
+这个操作符是非常有用的，例如，当 Observable 的元素本身拥有其他的 Observable 时，你可以将所有子 Observables 的元素发送出来。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+let first = BehaviorSubject(value: "👦🏻")
+let second = BehaviorSubject(value: "🅰️")
+let subject = BehaviorSubject(value: first)
+
+subject.asObservable()
+        .flatMap { $0 }
+        .subscribe(onNext: { print($0) })
+        .disposed(by: disposeBag)
+
+first.onNext("🐱")
+subject.onNext(second)
+second.onNext("🅱️")
+first.onNext("🐶")
+```
+
+输出结果：
+
+```
+👦🏻
+🐱
+🅰️
+🅱️
+🐶
+```
+
+
 #### 只接收最新的元素转换的 Observable 所产生的元素：[flatMapLatest](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/flatMapLatest.html)
+
+将 Observable 的元素转换成其他的 Observable，然后取这些 Observables 中最新的一个
+
+![flatMapLatest](https://user-images.githubusercontent.com/17972497/196015805-9597bd9c-14aa-4b6a-88a1-5e825a2167ea.png)
+
+flatMapLatest 操作符将源 Observable 的每一个元素应用一个转换方法，将他们转换成 Observables。一旦转换出一个新的 Observable，就只发出它的元素，旧的 Observables 的元素将被忽略掉。
+
+演示：
+
+tips：与 [flatMap](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/flatMap.html) 比较更容易理解
+
+```
+let disposeBag = DisposeBag()
+let first = BehaviorSubject(value: "👦🏻")
+let second = BehaviorSubject(value: "🅰️")
+let subject = BehaviorSubject(value: first)
+
+subject.asObservable()
+        .flatMapLatest { $0 }
+        .subscribe(onNext: { print($0) })
+        .disposed(by: disposeBag)
+
+first.onNext("🐱")
+subject.onNext(second)
+second.onNext("🅱️")
+first.onNext("🐶")
+```
+
+输出结果：
+
+```
+👦🏻
+🐱
+🅰️
+🅱️
+```
+
+
 #### 每一个元素转换的 Observable 按顺序产生元素：[concatMap](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/concatMap.html)
+
+将 Observable 的元素转换成其他的 Observable，然后将这些 Observables 串连起来
+
+
+![concatMap](https://user-images.githubusercontent.com/17972497/196015877-1cd61a7f-e6d8-4873-be9c-537396050d24.png)
+
+
+concatMap 操作符将源 Observable 的每一个元素应用一个转换方法，将他们转换成 Observables。然后让这些 Observables 按顺序的发出元素，当前一个 Observable 元素发送完毕后，后一个 Observable 才可以开始发出元素。等待前一个 Observable 产生完成事件后，才对后一个 Observable 进行订阅。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+
+let subject1 = BehaviorSubject(value: "🍎")
+let subject2 = BehaviorSubject(value: "🐶")
+
+let subject = BehaviorSubject(value: subject1)
+
+subject.asObservable()
+        .concatMap { $0 }
+        .subscribe { print($0) }
+        .disposed(by: disposeBag)
+
+subject1.onNext("🍐")
+subject1.onNext("🍊")
+
+subject.onNext(subject2)
+
+subject2.onNext("I would be ignored")
+subject2.onNext("🐱")
+
+subject1.onCompleted()
+
+subject2.onNext("🐭")
+
+```
+输出结果：
+
+```
+next(🍎)
+next(🍐)
+next(🍊)
+next(🐱)
+next(🐭)
+```
+
+
 #### 基于所有遍历过的元素： [scan](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/scan.html)
-#### 我想要将产生的每一个元素，拖延一段时间后再发出：[delay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delay.html)
+
+持续的将 Observable 的每一个元素应用一个函数，然后发出每一次函数返回的结果
+
+scan 操作符将对第一个元素应用一个函数，将结果作为第一个元素发出。然后，将结果作为参数填入到第二个元素的应用函数中，创建第二个元素。以此类推，直到遍历完全部的元素。
+
+这种操作符在其他地方有时候被称作是 accumulator。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of(10, 100, 1000)
+    .scan(1) { aggregateValue, newValue in
+        aggregateValue + newValue
+    }
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+```
+
+输出结果：
+
+```
+11
+111
+1111
+
+```
+
+### 我想要将产生的每一个元素，拖延一段时间后再发出：[delay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delay.html)
+
+将 Observable 的每一个元素拖延一段时间后发出
+
+![delay](https://user-images.githubusercontent.com/17972497/196015937-c7f93002-4bd4-493d-ba16-c500ba91a77c.png)
+
+delay 操作符将修改一个 Observable，它会将 Observable 的所有元素都拖延一段设定好的时间， 然后才将它们发送出来。
 
 ### 我想要将产生的事件封装成元素发送出来
 
 #### 将他们封装成 Event<Element>：[materialize](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/materialize.html)
+
+将序列产生的事件，转换成元素
+
+<img width="313" alt="materialize" src="https://user-images.githubusercontent.com/17972497/196015957-1571045f-6185-4397-9721-e0898617d64a.png">
+
+通常，一个有限的 Observable 将产生零个或者多个 onNext 事件，然后产生一个 onCompleted 或者 onError 事件。
+
+materialize 操作符将 Observable 产生的这些事件全部转换成元素，然后发送出来。
+
 #### 然后解封出来：[dematerialize](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/dematerialize.html)
+
+dematerialize 操作符将 [materialize](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/materialize.html) 转换后的元素还原
+
+<img width="313" alt="dematerialize" src="https://user-images.githubusercontent.com/17972497/196015983-9502dbdf-de0d-4342-b4f4-0537d0504796.png">
 
 
 ### 我想要忽略掉所有的 next 事件，只接收 completed 和 error 事件：[ignoreElements](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/ignoreElements.html)
 
+忽略掉所有的元素，只发出 error 或 completed 事件
+
+<img width="313" alt="ignoreElements" src="https://user-images.githubusercontent.com/17972497/196016000-712e6f0c-4d1c-4cbd-82c5-c13ec82aa5b6.png">
+
+ignoreElements 操作符将阻止 Observable 发出 next 事件，但是允许他发出 error 或 completed 事件。
+
+如果你并不关心 Observable 的任何元素，你只想知道 Observable 在什么时候终止，那就可以使用 ignoreElements 操作符。
+
 ### 我想创建一个新的 Observable 在原有的序列前面加入一些元素：[startWith](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/startWith.html)
+
+将一些元素插入到序列的头部
+
+![startWith](https://user-images.githubusercontent.com/17972497/196016025-ae832a8f-988f-4f90-9ab5-043958041974.png)
+
+startWith 操作符会在 Observable 头部插入一些元素。
+
+（如果你想在尾部加入一些元素可以用[concat](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/concat.html)）
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐶", "🐱", "🐭", "🐹")
+    .startWith("1")
+    .startWith("2")
+    .startWith("3", "🅰️", "🅱️")
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+```
+
+输出结果：
+
+```
+3
+🅰️
+🅱️
+2
+1
+🐶
+🐱
+🐭
+🐹
+
+```
 
 ### 我想从 Observable 中收集元素，缓存这些元素之后在发出：[buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html)
 
+缓存元素，然后将缓存的元素集合，周期性的发出来
+
+<img width="313" alt="buffer" src="https://user-images.githubusercontent.com/17972497/196016053-dc424f44-4b0c-4539-80f6-0639ec8f53a2.png">
+
+buffer 操作符将缓存 Observable 中发出的新元素，当元素达到某个数量，或者经过了特定的时间，它就会将这个元素集合发送出来。
+
 ### 我想将 Observable 拆分成多个 Observables：[window](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/window.html)
 
-#### 基于元素的共同特征：[groupBy](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/groupBy.html)
-我想只接收 Observable 中特定的元素
+将 Observable 分解为多个子 Observable，周期性的将子 Observable 发出来
 
-发出唯一的元素：[single](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/single.html)
+<img width="313" alt="window" src="https://user-images.githubusercontent.com/17972497/196016060-6076f36d-3c5f-4056-b10b-82a6e9a60cc8.png">
+
+window 操作符和 [buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html) 十分相似，[buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html) 周期性的将缓存的元素集合发送出来，而 window 周期性的将元素集合以 Observable 的形态发送出来。
+
+[buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html) 要等到元素搜集完毕后，才会发出元素序列。而 window 可以实时发出元素序列。
+
+#### 基于元素的共同特征：[groupBy](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/groupBy.html)
+
+将源 Observable 分解为多个子 Observable，并且每个子 Observable 将源 Observable 中“相似”的元素发送出来
+<img width="313" alt="groupBy" src="https://user-images.githubusercontent.com/17972497/196016069-dd27c452-f19a-4f3f-9875-af4552c960ee.png">
+
+groupBy 操作符将源 Observable 分解为多个子 Observable，然后将这些子 Observable 发送出来。
+
+它会将元素通过某个键进行分组，然后将分组后的元素序列以 Observable 的形态发送出来。
+
+### 我想只接收Observable 中特定的元素
+#### 发出唯一的元素：[single](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/single.html)
+
+
+
 我想重新从 Observable 中发出某些元素
 
 通过判定条件过滤出一些元素：[filter](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/filter.html)
