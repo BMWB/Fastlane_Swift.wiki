@@ -1094,7 +1094,7 @@ Observable.of("🐱", "🐷", "🐱", "🐱", "🐱", "🐵", "🐱")
 
 delaySubscription 操作符将在经过所设定的时间后，才对 Observable 进行订阅操作。
 
-### 我想要从一些 Observables 中，只取第一个产生元素的 Observable：[amb](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/amb.html)
+## 12、我想要从一些 Observables 中，只取第一个产生元素的 Observable：[amb](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/amb.html)
 
 在多个源 Observables 中， 取第一个发出元素或产生事件的 Observable，然后只发出它的元素
 
@@ -1103,7 +1103,7 @@ delaySubscription 操作符将在经过所设定的时间后，才对 Observable
 
 当你传入多个 Observables 到 amb 操作符时，它将取其中一个 Observable：第一个产生事件的那个 Observable，可以是一个 next，error 或者 completed 事件。 amb 将忽略掉其他的 Observables。
 
-### 我想评估 Observable 的全部元素
+## 13、我想评估 Observable 的全部元素
 
 #### 并且对每个元素应用聚合方法，待所有元素都应用聚合方法后，发出结果：[reduce](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/reduce.html)
 
@@ -1136,29 +1136,464 @@ Observable.of(10, 100, 1000)
 #### 并且对每个元素应用聚合方法，每次应用聚合方法后，发出结果：[scan](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/scan.html)
 
 
-### 我想把 Observable 转换为其他的数据结构：as...
+## 14、我想把 Observable 转换为其他的数据结构：as...
 
-我想在某个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 应用操作符：[subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html)
+## 15、我想在某个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 应用操作符：[subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html)
 
-在某个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 监听：[observeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/observeOn.html)
-我想要 Observable 发生某个事件时, 采取某个行动：[do](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/do.html)
+#### 在某个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 监听：[observeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/observeOn.html)
 
-我想要 Observable 发出一个 error 事件：[error](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/error.html)
+指定 Observable 在那个 Scheduler 发出通知
 
-如果规定时间内没有产生元素：[timeout](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timeout.html)
-我想要 Observable 发生错误时，优雅的恢复
 
-如果规定时间内没有产生元素，就切换到备选 Observable ：[timeout](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timeout.html)
-如果产生错误，将错误替换成某个元素 ：[catchErrorJustReturn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/catchError.html)
-如果产生错误，就切换到备选 Observable ：[catchError](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/catchError.html)
-如果产生错误，就重试 ：[retry](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/retry.html)
-我创建一个 Disposable 资源，使它与 Observable 具有相同的寿命：[using](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/using.html)
+<img width="313" alt="observeOn" src="https://user-images.githubusercontent.com/17972497/196024498-b6b64e8f-08b7-4d0a-8495-741cd8840fca.png">
 
-我创建一个 Observable，直到我通知它可以产生元素后，才能产生元素：[publish](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/publish.html)
+ReactiveX 使用 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 来让 Observable 支持多线程。你可以使用 observeOn 操作符，来指示 Observable 在哪个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 发出通知。
 
-并且，就算是在产生元素后订阅，也要发出全部元素：[replay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/replay.html)
-并且，一旦所有观察者取消观察，他就被释放掉：[refCount](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/refCount.html)
-通知它可以产生元素了：[connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html)
+
+<img width="640" alt="observeOn1" src="https://user-images.githubusercontent.com/17972497/196024512-a3ef1e79-1fd8-4d09-b11c-0e9bf09bda01.png">
+
+
+注意⚠️：一旦产生了 onError 事件， observeOn 操作符将立即转发。他不会等待 onError 之前的事件全部被收到。这意味着 onError 事件可能会跳过一些元素提前发送出去，如上图所示。
+
+<img width="313" alt="schedulers" src="https://user-images.githubusercontent.com/17972497/196024531-1c68e5c1-67b3-47f8-b2c7-6f7ae6b544a3.png">
+
+[subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html) 操作符非常相似。它指示 Observable 在哪个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 发出执行。
+
+默认情况下，Observable 创建，应用操作符以及发出通知都会在 Subscribe 方法调用的 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 执行。[subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html) 操作符将改变这种行为，它会指定一个不同的 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 来让 Observable 执行，observeOn 操作符将指定一个不同的 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 来让 Observable 通知观察者。
+
+如上图所示，[subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html) 操作符指定 Observable 在那个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 开始执行，无论它处于链的那个位置。 另一方面 observeOn 将决定后面的方法在哪个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 运行。因此，你可能会多次调用 observeOn 来决定某些操作符在哪个线程运行。
+
+## 16、我想要 Observable 发生某个事件时, 采取某个行动：[do](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/do.html)
+
+当 Observable 产生某些事件时，执行某个操作
+
+<img width="313" alt="do" src="https://user-images.githubusercontent.com/17972497/196024554-8ac88bd2-d983-4257-9e3e-93e322632ffa.png">
+
+当 Observable 的某些事件产生时，你可以使用 do 操作符来注册一些回调操作。这些回调会被单独调用，它们会和 Observable 原本的回调分离。
+
+## 17、我想要 Observable 发出一个 error 事件：[error](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/error.html)
+
+创建一个只有 error 事件的 Observable
+<img width="640" alt="error" src="https://user-images.githubusercontent.com/17972497/196024595-30eefdef-0c52-4e75-ba8a-27c33e549f6b.png">
+
+error 操作符将创建一个 Observable，这个 Observable 只会产生一个 error 事件。
+
+演示：
+
+创建一个只有 error 事件的 Observable：
+
+```
+let error: Error = ...
+let id = Observable<Int>.error(error)
+
+```
+
+它相当于：
+
+```
+let error: Error = ...
+let id = Observable<Int>.create { observer in
+    observer.onError(error)
+    return Disposables.create()
+}
+
+```
+
+#### 如果规定时间内没有产生元素：[timeout](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timeout.html)
+
+如果源 Observable 在规定时间内没有发出任何元素，就产生一个超时的 error 事件
+
+<img width="313" alt="timeout" src="https://user-images.githubusercontent.com/17972497/196024660-bf4b7d79-3b7d-45f3-8915-e9f9b0139539.png">
+
+如果 Observable 在一段时间内没有产生元素，timeout 操作符将使它发出一个 error 事件。
+
+## 17、我想要 Observable 发生错误时，优雅的恢复
+
+#### 如果规定时间内没有产生元素，就切换到备选 Observable ：[timeout](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timeout.html)
+
+#### 如果产生错误，将错误替换成某个元素 ：[catchErrorJustReturn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/catchError.html)
+
+catchErrorJustReturn 操作符会将error 事件替换成其他的一个元素，然后结束该序列。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+let sequenceThatFails = PublishSubject<String>()
+
+sequenceThatFails
+    .catchErrorJustReturn("😊")
+    .subscribe { print($0) }
+    .disposed(by: disposeBag)
+
+sequenceThatFails.onNext("😬")
+sequenceThatFails.onNext("😨")
+sequenceThatFails.onNext("😡")
+sequenceThatFails.onNext("🔴")
+sequenceThatFails.onError(TestError.test)
+
+```
+
+输出结果：
+
+```
+next(😬)
+next(😨)
+next(😡)
+next(🔴)
+next(😊)
+completed
+```
+
+
+#### 如果产生错误，就切换到备选 Observable ：[catchError](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/catchError.html)
+
+从一个错误事件中恢复，将错误事件替换成一个备选序列
+
+<img width="313" alt="catchError" src="https://user-images.githubusercontent.com/17972497/196024743-245936a1-138a-4f2c-8ea8-8736535aa4f3.png">
+
+catchError 操作符将会拦截一个 error 事件，将它替换成其他的元素或者一组元素，然后传递给观察者。这样可以使得 Observable 正常结束，或者根本都不需要结束。
+
+这里存在其他版本的 catchError 操作符。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+let sequenceThatFails = PublishSubject<String>()
+let recoverySequence = PublishSubject<String>()
+
+sequenceThatFails
+    .catchError {
+        print("Error:", $0)
+        return recoverySequence
+    }
+    .subscribe { print($0) }
+    .disposed(by: disposeBag)
+
+sequenceThatFails.onNext("😬")
+sequenceThatFails.onNext("😨")
+sequenceThatFails.onNext("😡")
+sequenceThatFails.onNext("🔴")
+sequenceThatFails.onError(TestError.test)
+
+recoverySequence.onNext("😊")
+```
+
+输出结果：
+
+```
+next(😬)
+next(😨)
+next(😡)
+next(🔴)
+Error: test
+next(😊)
+
+```
+
+#### 如果产生错误，就重试 ：[retry](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/retry.html)
+
+如果源 Observable 产生一个错误事件，重新对它进行订阅，希望它不会再次产生错误
+
+<img width="313" alt="retry" src="https://user-images.githubusercontent.com/17972497/196024859-f2a367e4-28a4-4172-8af0-b30e8e618f09.png">
+
+retry 操作符将不会将 error 事件，传递给观察者，然而，它会从新订阅源 Observable，给这个 Observable 一个重试的机会，让它有机会不产生 error 事件。retry 总是对观察者发出 next 事件，即便源序列产生了一个 error 事件，所以这样可能会产生重复的元素（如上图所示）。
+
+演示 1：
+
+```
+let disposeBag = DisposeBag()
+var count = 1
+
+let sequenceThatErrors = Observable<String>.create { observer in
+    observer.onNext("🍎")
+    observer.onNext("🍐")
+    observer.onNext("🍊")
+
+    if count == 1 {
+        observer.onError(TestError.test)
+        print("Error encountered")
+        count += 1
+    }
+
+    observer.onNext("🐶")
+    observer.onNext("🐱")
+    observer.onNext("🐭")
+    observer.onCompleted()
+
+    return Disposables.create()
+}
+
+sequenceThatErrors
+    .retry()
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+🍎
+🍐
+🍊
+Error encountered
+🍎
+🍐
+🍊
+🐶
+🐱
+🐭
+```
+
+演示 2
+
+```
+let disposeBag = DisposeBag()
+var count = 1
+
+let sequenceThatErrors = Observable<String>.create { observer in
+    observer.onNext("🍎")
+    observer.onNext("🍐")
+    observer.onNext("🍊")
+
+    if count < 5 {
+        observer.onError(TestError.test)
+        print("Error encountered")
+        count += 1
+    }
+
+    observer.onNext("🐶")
+    observer.onNext("🐱")
+    observer.onNext("🐭")
+    observer.onCompleted()
+
+    return Disposables.create()
+}
+
+sequenceThatErrors
+    .retry(3)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+🍎
+🍐
+🍊
+Error encountered
+🍎
+🍐
+🍊
+Error encountered
+🍎
+🍐
+🍊
+Error encountered
+Unhandled error happened: test
+ subscription called from:
+
+```
+
+
+## 18、我创建一个 Disposable 资源，使它与 Observable 具有相同的寿命：[using](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/using.html)
+
+创建一个可被清除的资源，它和 Observable 具有相同的寿命
+
+
+<img width="313" alt="using" src="https://user-images.githubusercontent.com/17972497/196024986-8427d0ff-61db-4a45-80f7-f4d2f04a436b.png">
+
+通过使用 using 操作符创建 Observable 时，同时创建一个可被清除的资源，一旦 Observable 终止了，那么这个资源就会被清除掉了。
+
+## 19、我创建一个 Observable，直到我通知它可以产生元素后，才能产生元素：[publish](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/publish.html)
+
+将 Observable 转换为可被连接的 Observable
+
+<img width="640" alt="publish" src="https://user-images.githubusercontent.com/17972497/196025000-c0dfad47-97f8-454e-b1f6-48b4671157a4.png">
+
+publish 会将 Observable 转换为可被连接的 Observable。可被连接的 Observable 和普通的 Observable 十分相似，不过在被订阅后不会发出元素，直到 [connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html) 操作符被应用为止。这样一来你可以控制 Observable 在什么时候开始发出元素。
+
+演示:
+
+```
+let intSequence = Observable<Int>.interval(1, scheduler: MainScheduler.instance)
+    .publish()
+
+_ = intSequence
+    .subscribe(onNext: { print("Subscription 1:, Event: \($0)") })
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+    _ = intSequence.connect()
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+  _ = intSequence
+      .subscribe(onNext: { print("Subscription 2:, Event: \($0)") })
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+  _ = intSequence
+      .subscribe(onNext: { print("Subscription 3:, Event: \($0)") })
+}
+
+```
+
+输出结果：
+
+```
+Subscription 1:, Event: 0
+Subscription 1:, Event: 1
+Subscription 2:, Event: 1
+Subscription 1:, Event: 2
+Subscription 2:, Event: 2
+Subscription 1:, Event: 3
+Subscription 2:, Event: 3
+Subscription 3:, Event: 3
+Subscription 1:, Event: 4
+Subscription 2:, Event: 4
+Subscription 3:, Event: 4
+Subscription 1:, Event: 5
+Subscription 2:, Event: 5
+Subscription 3:, Event: 5
+Subscription 1:, Event: 6
+Subscription 2:, Event: 6
+Subscription 3:, Event: 6
+...
+
+```
+
+#### 并且，就算是在产生元素后订阅，也要发出全部元素：[replay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/replay.html)
+
+确保观察者接收到同样的序列，即使是在 Observable 发出元素后才订阅
+
+
+<img width="313" alt="replay" src="https://user-images.githubusercontent.com/17972497/196025096-12fa425a-697c-4fa7-919e-ddf31f1a71a2.png">
+
+可被连接的 Observable 和普通的 Observable 十分相似，不过在被订阅后不会发出元素，直到 [connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html) 操作符被应用为止。这样一来你可以控制 Observable 在什么时候开始发出元素。
+
+replay 操作符将 Observable 转换为可被连接的 Observable，并且这个可被连接的 Observable 将缓存最新的 n 个元素。当有新的观察者对它进行订阅时，它就把这些被缓存的元素发送给观察者。
+
+演示:
+
+```
+let intSequence = Observable<Int>.interval(1, scheduler: MainScheduler.instance)
+    .replay(5)
+
+_ = intSequence
+    .subscribe(onNext: { print("Subscription 1:, Event: \($0)") })
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+    _ = intSequence.connect()
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+  _ = intSequence
+      .subscribe(onNext: { print("Subscription 2:, Event: \($0)") })
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+  _ = intSequence
+      .subscribe(onNext: { print("Subscription 3:, Event: \($0)") })
+}
+
+```
+输出结果：
+
+```
+Subscription 1:, Event: 0
+Subscription 2:, Event: 0
+Subscription 1:, Event: 1
+Subscription 2:, Event: 1
+Subscription 1:, Event: 2
+Subscription 2:, Event: 2
+Subscription 1:, Event: 3
+Subscription 2:, Event: 3
+Subscription 1:, Event: 4
+Subscription 2:, Event: 4
+Subscription 3:, Event: 0
+Subscription 3:, Event: 1
+Subscription 3:, Event: 2
+Subscription 3:, Event: 3
+Subscription 3:, Event: 4
+Subscription 1:, Event: 5
+Subscription 2:, Event: 5
+Subscription 3:, Event: 5
+Subscription 1:, Event: 6
+Subscription 2:, Event: 6
+Subscription 3:, Event: 6
+...
+
+```
+
+#### 并且，一旦所有观察者取消观察，他就被释放掉：[refCount](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/refCount.html)
+
+将可被连接的 Observable 转换为普通 Observable
+<img width="313" alt="refCount" src="https://user-images.githubusercontent.com/17972497/196025140-20add3e2-adb1-457a-bf18-0588b2d97a86.png">
+
+可被连接的 Observable 和普通的 Observable 十分相似，不过在被订阅后不会发出元素，直到 [connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html) 操作符被应用为止。这样一来你可以控制 Observable 在什么时候开始发出元素。
+
+refCount 操作符将自动连接和断开可被连接的 Observable。它将可被连接的 Observable 转换为普通 Observable。当第一个观察者对它订阅时，那么底层的 Observable 将被连接。当最后一个观察者离开时，那么底层的 Observable 将被断开连接。
+
+#### 通知它可以产生元素了：[connect](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/connect.html)
+
+通知 ConnectableObservable 可以开始发出元素了
+
+<img width="640" alt="publish" src="https://user-images.githubusercontent.com/17972497/196025178-9688a89f-8690-4ecd-9901-88d9b5033726.png">
+
+ConnectableObservable 和普通的 Observable 十分相似，不过在被订阅后不会发出元素，直到 connect 操作符被应用为止。这样一来你可以等所有观察者全部订阅完成后，才发出元素。
+
+演示:
+
+```
+let intSequence = Observable<Int>.interval(1, scheduler: MainScheduler.instance)
+    .publish()
+
+_ = intSequence
+    .subscribe(onNext: { print("Subscription 1:, Event: \($0)") })
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+    _ = intSequence.connect()
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+  _ = intSequence
+      .subscribe(onNext: { print("Subscription 2:, Event: \($0)") })
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+  _ = intSequence
+      .subscribe(onNext: { print("Subscription 3:, Event: \($0)") })
+}
+
+```
+输出结果：
+
+```
+Subscription 1:, Event: 0
+Subscription 1:, Event: 1
+Subscription 2:, Event: 1
+Subscription 1:, Event: 2
+Subscription 2:, Event: 2
+Subscription 1:, Event: 3
+Subscription 2:, Event: 3
+Subscription 3:, Event: 3
+Subscription 1:, Event: 4
+Subscription 2:, Event: 4
+Subscription 3:, Event: 4
+Subscription 1:, Event: 5
+Subscription 2:, Event: 5
+Subscription 3:, Event: 5
+Subscription 1:, Event: 6
+Subscription 2:, Event: 6
+Subscription 3:, Event: 6
+...
+
+```
 
 ### 参考:
 https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree.html
