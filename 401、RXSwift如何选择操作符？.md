@@ -1000,18 +1000,142 @@ Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
 
 ![takeUntil](https://user-images.githubusercontent.com/17972497/196016743-f61bbc61-8473-4ca7-9dac-1bfd22698c7a.png)
 
+takeUntil 操作符将镜像源 Observable，它同时观测第二个 Observable。一旦第二个 Observable 发出一个元素或者产生一个终止事件，那个镜像的 Observable 将立即终止。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+let sourceSequence = PublishSubject<String>()
+let referenceSequence = PublishSubject<String>()
+
+sourceSequence
+    .takeUntil(referenceSequence)
+    .subscribe { print($0) }
+    .disposed(by: disposeBag)
+
+sourceSequence.onNext("🐱")
+sourceSequence.onNext("🐰")
+sourceSequence.onNext("🐶")
+
+referenceSequence.onNext("🔴")
+
+sourceSequence.onNext("🐸")
+sourceSequence.onNext("🐷")
+sourceSequence.onNext("🐵")
+
+```
+
+输出结果：
+
+```
+next(🐱)
+next(🐰)
+next(🐶)
+completed
+```
 
 #### 周期性的对 Observable 抽样：[sample](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/sample.html)
+
+不定期的对 Observable 取样
+
+![sample](https://user-images.githubusercontent.com/17972497/196024003-7fa9f1fa-f0e3-4084-be96-12658da041f7.png)
+
+sample 操作符将不定期的对源 Observable 进行取样操作。通过第二个 Observable 来控制取样时机。一旦第二个 Observable 发出一个元素，就从源 Observable 中取出最后产生的元素。
+
 #### 发出那些元素，这些元素产生后的特定的时间内，没有新的元素产生：[debounce](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/debounce.html)
+
+过滤掉高频产生的元素
+
+![debounce](https://user-images.githubusercontent.com/17972497/196024051-baaa94a4-bcce-4923-99bf-effff5040900.png)
+
+debounce 操作符将发出这种元素，在 Observable 产生这种元素后，一段时间内没有新元素产生。
+
+
 #### 直到元素的值发生变化，才发出新的元素：[distinctUntilChanged](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/distinctUntilChanged.html)
-#### 并提供元素是否相等的判定函数：[distinctUntilChanged](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/distinctUntilChanged.html)
+
+##### 并提供元素是否相等的判定函数：[distinctUntilChanged](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/distinctUntilChanged.html)
+
+
+阻止 Observable 发出相同的元素
+![distinctUntilChanged](https://user-images.githubusercontent.com/17972497/196024078-0f792837-ee92-4f3b-a8fa-66bb1b813a42.png)
+
+distinctUntilChanged 操作符将阻止 Observable 发出相同的元素。如果后一个元素和前一个元素是相同的，那么这个元素将不会被发出来。如果后一个元素和前一个元素不相同，那么这个元素才会被发出来。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐱", "🐷", "🐱", "🐱", "🐱", "🐵", "🐱")
+    .distinctUntilChanged()
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+🐱
+🐷
+🐱
+🐵
+🐱
+
+```
+
 #### 在开始发出元素时，延时后进行订阅：[delaySubscription](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delaySubscription.html)
+
+进行延时订阅
+
+![delaySubscription](https://user-images.githubusercontent.com/17972497/196024161-5acc1794-ce99-4438-bffd-44490064f4df.png)
+
+delaySubscription 操作符将在经过所设定的时间后，才对 Observable 进行订阅操作。
+
 ### 我想要从一些 Observables 中，只取第一个产生元素的 Observable：[amb](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/amb.html)
+
+在多个源 Observables 中， 取第一个发出元素或产生事件的 Observable，然后只发出它的元素
+
+
+![amb](https://user-images.githubusercontent.com/17972497/196024185-0cbddf30-150b-4abc-912f-ea67c727c7c0.png)
+
+当你传入多个 Observables 到 amb 操作符时，它将取其中一个 Observable：第一个产生事件的那个 Observable，可以是一个 next，error 或者 completed 事件。 amb 将忽略掉其他的 Observables。
 
 ### 我想评估 Observable 的全部元素
 
 #### 并且对每个元素应用聚合方法，待所有元素都应用聚合方法后，发出结果：[reduce](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/reduce.html)
+
+持续的将 Observable 的每一个元素应用一个函数，然后发出最终结果
+
+![reduce](https://user-images.githubusercontent.com/17972497/196024222-20505a7a-6b5e-453d-a463-5f61d613e369.png)
+
+reduce 操作符将对第一个元素应用一个函数。然后，将结果作为参数填入到第二个元素的应用函数中。以此类推，直到遍历完全部的元素后发出最终结果。
+
+这种操作符在其他地方有时候被称作是 accumulator，aggregate，compress，fold 或者 inject。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of(10, 100, 1000)
+    .reduce(1, accumulator: +)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+1111
+```
+
 #### 并且对每个元素应用聚合方法，每次应用聚合方法后，发出结果：[scan](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/scan.html)
+
+
 ### 我想把 Observable 转换为其他的数据结构：as...
 
 我想在某个 [Scheduler](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/rxswift_core/schedulers.html) 应用操作符：[subscribeOn](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/subscribeOn.html)
