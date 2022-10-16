@@ -55,19 +55,137 @@ public static func timer(
 
 <img width="313" alt="from" src="https://user-images.githubusercontent.com/17972497/196013402-6d2cbd25-a08e-4573-a02e-4a81d55bd12b.png">
 
+当你在使用 Observable 时，如果能够直接将其他类型转换为 Observable，这将是非常省事的。from 操作符就提供了这种功能。
+
+**演示：**
+
+将一个数组转换为 Observable：
+
+```
+let numbers = Observable.from([0, 1, 2])
+```
+
+它相当于：
+
+```
+let numbers = Observable<Int>.create { observer in
+    observer.onNext(0)
+    observer.onNext(1)
+    observer.onNext(2)
+    observer.onCompleted()
+    return Disposables.create()
+}
+```
+
+将一个可选值转换为 Observable：
+
+```
+let optional: Int? = 1
+let value = Observable.from(optional: optional)
+```
+
+它相当于：
+
+```
+let optional: Int? = 1
+let value = Observable<Int>.create { observer in
+    if let element = optional {
+        observer.onNext(element)
+    }
+    observer.onCompleted()
+    return Disposables.create()
+}
+```
 
 
 #### 重复的产生某一个元素：[repeatElement](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/repeatElement.html)
 
+创建重复发出某个元素的 Observable
+
+<img width="640" alt="repeatElement" src="https://user-images.githubusercontent.com/17972497/196013678-8fa1ebe8-fe48-4d43-be78-d8ecbb7a0edb.png">
+
+repeatElement 操作符将创建一个 Observable，这个 Observable 将无止尽地发出同一个元素。
+
+演示:
+
+创建重复发出 0 的 Observable
+
+let id = Observable.repeatElement(0)
+
+它相当于：
+
+```
+let id = Observable<Int>.create { observer in
+    observer.onNext(0)
+    observer.onNext(0)
+    observer.onNext(0)
+    observer.onNext(0)
+    ... // 无数次
+    return Disposables.create()
+}
+```
+
 #### 存在自定义逻辑：[create](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/create.html)
+
+通过一个构建函数完整的创建一个 Observable
+
+<img width="313" alt="create" src="https://user-images.githubusercontent.com/17972497/196015086-1e020a32-7e07-40e7-a316-87f6e47e8d2e.png">
+
+
+create 操作符将创建一个 Observable，你需要提供一个构建函数，在构建函数里面描述事件（next，error，completed）的产生过程。
+
+通常情况下一个有限的序列，只会调用一次观察者的 onCompleted 或者 onError 方法。并且在调用它们后，不会再去调用观察者的其他方法。
+
+演示：
+
+创建一个 [0, 1, ... 8, 9] 的序列：
+
+```
+let id = Observable<Int>.create { observer in
+    observer.onNext(0)
+    observer.onNext(1)
+    observer.onNext(2)
+    observer.onNext(3)
+    observer.onNext(4)
+    observer.onNext(5)
+    observer.onNext(6)
+    observer.onNext(7)
+    observer.onNext(8)
+    observer.onNext(9)
+    observer.onCompleted()
+    return Disposables.create()
+}
+```
 
 
 #### 每次订阅时产生：[deferred](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/deferred.html)
 
+直到订阅发生，才创建 `Observable`，并且为每位订阅者创建全新的 `Observable`
+
+<img width="313" alt="deferred" src="https://user-images.githubusercontent.com/17972497/196015077-4ef64fae-7f34-4d99-990a-cef7495d4c66.png">
+
+
+`deferred` 操作符将等待观察者订阅它，才创建一个 Observable，它会通过一个构建函数为每一位订阅者创建新的 Observable。看上去每位订阅者都是对同一个 Observable 产生订阅，实际上它们都获得了独立的序列。
+
+在一些情况下，直到订阅时才创建 Observable 是可以保证拿到的数据都是最新的。
+
 
 #### 每隔一段时间，发出一个元素：[interval](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/interval.html)
-#### 在一段延时后：[timer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timer.html)
+
+创建一个 Observable 每隔一段时间，发出一个索引数
+
+<img width="640" alt="interval" src="https://user-images.githubusercontent.com/17972497/196015026-a9fa3d54-864c-42db-abec-a950a1687517.png">
+
+
+interval 操作符将创建一个 Observable，它每隔一段设定的时间，发出一个索引数的元素。它将发出无数个元素。
+
+##### 在一段延时后：[timer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/timer.html)
+
 #### 一个空序列，只有一个完成事件：[empty](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/empty.html)
+
+
+
+
 #### 一个任何事件都没有产生的序列：[never](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/never.html)
 
 
