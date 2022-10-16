@@ -722,18 +722,285 @@ single 操作符将限制 Observable 只产生一个元素。如果 Observable �
 ## 11、我想重新从 Observable 中发出某些元素
 
 #### 通过判定条件过滤出一些元素：[filter](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/filter.html)
+
+仅仅发出 Observable 中通过判定的元素
+
+![filter](https://user-images.githubusercontent.com/17972497/196016346-bc758810-ca06-49f6-800d-ccf56baf23c1.png)
+
+filter 操作符将通过你提供的判定方法过滤一个 Observable。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of(2, 30, 22, 5, 60, 1)
+          .filter { $0 > 10 }
+          .subscribe(onNext: { print($0) })
+          .disposed(by: disposeBag)
+```
+
+输出结果：
+
+```
+30
+22
+60
+```
+
+
 #### 仅仅发出头几个元素：[take](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/take.html)
+
+仅仅从 Observable 中发出头 n 个元素
+![take](https://user-images.githubusercontent.com/17972497/196016380-d75726c7-817b-49be-946b-f72b5d10dcb7.png)
+
+通过 take 操作符你可以只发出头 n 个元素。并且忽略掉后面的元素，直接结束序列。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
+    .take(3)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+🐱
+🐰
+🐶
+```
+
 #### 仅仅发出尾部的几个元素：[takeLast](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeLast.html)
+
+仅仅从 Observable 中发出尾部 n 个元素
+
+![takeLast](https://user-images.githubusercontent.com/17972497/196016403-eaaef262-b4a8-4de4-a1e8-7abf0bc5d9a6.png)
+
+通过 takeLast 操作符你可以只发出尾部 n 个元素。并且忽略掉前面的元素。
+
+演示:
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
+    .takeLast(3)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+输出结果：
+
+```
+🐸
+🐷
+🐵
+
+```
+
+
 #### 仅仅发出第 n 个元素：[elementAt](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/elementAt.html)
+
+只发出 Observable 中的第 n 个元素
+![elementAt](https://user-images.githubusercontent.com/17972497/196016419-f38d9229-f991-485f-beaa-3b4d56059b8c.png)
+
+elementAt 操作符将拉取 Observable 序列中指定索引数的元素，然后将它作为唯一的元素发出。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
+    .elementAt(3)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+🐸
+
+```
+
 #### 跳过头几个元素
-#### 跳过头 n 个元素：[skip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skip.html)
-#### 跳过头几个满足判定的元素：[skipWhile](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipWhile.html)，[skipWhileWithIndex](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipWhile.html)
-#### 跳过某段时间内产生的头几个元素：[skip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skip.html)
-#### 跳过头几个元素直到另一个 Observable 发出一个元素：[skipUntil](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipUntil.html)
+
+##### 跳过头 n 个元素：[skip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skip.html)
+
+跳过 Observable 中头 n 个元素
+
+![skip](https://user-images.githubusercontent.com/17972497/196016474-35b9dfce-57e9-43c2-aae6-9e38878456d4.png)
+
+skip 操作符可以让你跳过 Observable 中头 n 个元素，只关注后面的元素。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
+    .skip(2)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+```
+
+输出结果：
+
+```
+🐶
+🐸
+🐷
+🐵
+
+```
+
+##### 跳过头几个满足判定的元素：[skipWhile](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipWhile.html)，
+[skipWhileWithIndex](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipWhile.html)
+
+跳过 Observable 中头几个元素，直到元素的判定为否
+![skipWhile](https://user-images.githubusercontent.com/17972497/196016544-35c61c61-8f66-4aaf-bcda-27d662f9894a.png)
+
+skipWhile 操作符可以让你忽略源 Observable 中头几个元素，直到元素的判定为否后，它才镜像源 Observable。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of(1, 2, 3, 4, 3, 2, 1)
+    .skipWhile { $0 < 4 }
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+```
+
+输出结果：
+
+```
+4
+3
+2
+1
+```
+
+##### 跳过某段时间内产生的头几个元素：[skip](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skip.html)
+##### 跳过头几个元素直到另一个 Observable 发出一个元素：[skipUntil](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/skipUntil.html)
+
+忽略掉在第二个 Observable 产生事件后发出的那部分元素
+
+![takeUntil](https://user-images.githubusercontent.com/17972497/196016607-1cc98076-dc8f-47b8-b182-6cc727af71fc.png)
+
+takeUntil 操作符将镜像源 Observable，它同时观测第二个 Observable。一旦第二个 Observable 发出一个元素或者产生一个终止事件，那个镜像的 Observable 将立即终止。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+let sourceSequence = PublishSubject<String>()
+let referenceSequence = PublishSubject<String>()
+
+sourceSequence
+    .takeUntil(referenceSequence)
+    .subscribe { print($0) }
+    .disposed(by: disposeBag)
+
+sourceSequence.onNext("🐱")
+sourceSequence.onNext("🐰")
+sourceSequence.onNext("🐶")
+
+referenceSequence.onNext("🔴")
+
+sourceSequence.onNext("🐸")
+sourceSequence.onNext("🐷")
+sourceSequence.onNext("🐵")
+
+```
+
+输出结果：
+
+```
+next(🐱)
+next(🐰)
+next(🐶)
+completed
+
+```
+
 #### 只取头几个元素
-#### 只取头几个满足判定的元素：[takeWhile](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeWhile.html)，[takeWhileWithIndex](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeWhile.html)
-#### 只取某段时间内产生的头几个元素：[take](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/take.html)
-#### 只取头几个元素直到另一个 Observable 发出一个元素：[takeUntil](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeUntil.html)
+##### 只取头几个满足判定的元素：[takeWhile](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeWhile.html)，
+[takeWhileWithIndex](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeWhile.html)
+
+镜像一个 Observable 直到某个元素的判定为 false
+
+<img width="313" alt="takeWhile" src="https://user-images.githubusercontent.com/17972497/196016500-a0fdaf5b-0d38-4c3d-93e0-be85e6ecced4.png">
+
+takeWhile 操作符将镜像源 Observable 直到某个元素的判定为 false。此时，这个镜像的 Observable 将立即终止。
+
+演示：
+
+```
+et disposeBag = DisposeBag()
+
+Observable.of(1, 2, 3, 4, 3, 2, 1)
+    .takeWhile { $0 < 4 }
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+
+```
+
+输出结果：
+
+```
+1
+2
+3
+
+```
+
+##### 只取某段时间内产生的头几个元素：[take](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/take.html)
+
+仅仅从 Observable 中发出头 n 个元素
+
+![take](https://user-images.githubusercontent.com/17972497/196016715-af181863-5268-4bba-8f10-b808497c7f1c.png)
+
+通过 take 操作符你可以只发出头 n 个元素。并且忽略掉后面的元素，直接结束序列。
+
+演示：
+
+```
+let disposeBag = DisposeBag()
+
+Observable.of("🐱", "🐰", "🐶", "🐸", "🐷", "🐵")
+    .take(3)
+    .subscribe(onNext: { print($0) })
+    .disposed(by: disposeBag)
+```
+
+输出结果：
+
+```
+🐱
+🐰
+🐶
+
+```
+
+
+##### 只取头几个元素直到另一个 Observable 发出一个元素：[takeUntil](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/takeUntil.html)
+
+忽略掉在第二个 Observable 产生事件后发出的那部分元素
+
+![takeUntil](https://user-images.githubusercontent.com/17972497/196016743-f61bbc61-8473-4ca7-9dac-1bfd22698c7a.png)
+
+
 #### 周期性的对 Observable 抽样：[sample](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/sample.html)
 #### 发出那些元素，这些元素产生后的特定的时间内，没有新的元素产生：[debounce](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/debounce.html)
 #### 直到元素的值发生变化，才发出新的元素：[distinctUntilChanged](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/distinctUntilChanged.html)
