@@ -1,4 +1,4 @@
-### 我想要创建一个 Observable
+## 1、我想要创建一个 Observable
 
 #### 产生特定的一个元素：[just](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/just.html)
 
@@ -232,7 +232,7 @@ let id = Observable<Int>.create { observer in
 ```
 
 
-### 我想要创建一个 Observable 通过组合其他的 Observables
+## 2、我想要创建一个 Observable 通过组合其他的 Observables
 
 #### 任意一个 Observable 产生了元素，就发出这个元素：[merge](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/merge.html)
 
@@ -422,7 +422,7 @@ first.onNext("4")
 4D
 ```
 
-### 我想要转换 Observable 的元素后，再将它们发出来
+## 3、我想要转换 Observable 的元素后，再将它们发出来
 
 #### 对每个元素直接转换：[map](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/map.html)
 
@@ -609,7 +609,7 @@ Observable.of(10, 100, 1000)
 
 ```
 
-### 我想要将产生的每一个元素，拖延一段时间后再发出：[delay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delay.html)
+## 4、我想要将产生的每一个元素，拖延一段时间后再发出：[delay](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/delay.html)
 
 将 Observable 的每一个元素拖延一段时间后发出
 
@@ -617,7 +617,7 @@ Observable.of(10, 100, 1000)
 
 delay 操作符将修改一个 Observable，它会将 Observable 的所有元素都拖延一段设定好的时间， 然后才将它们发送出来。
 
-### 我想要将产生的事件封装成元素发送出来
+## 5、我想要将产生的事件封装成元素发送出来
 
 #### 将他们封装成 Event<Element>：[materialize](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/materialize.html)
 
@@ -636,7 +636,7 @@ dematerialize 操作符将 [materialize](https://beeth0ven.github.io/RxSwift-Chi
 <img width="313" alt="dematerialize" src="https://user-images.githubusercontent.com/17972497/196015983-9502dbdf-de0d-4342-b4f4-0537d0504796.png">
 
 
-### 我想要忽略掉所有的 next 事件，只接收 completed 和 error 事件：[ignoreElements](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/ignoreElements.html)
+## 6、我想要忽略掉所有的 next 事件，只接收 completed 和 error 事件：[ignoreElements](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/ignoreElements.html)
 
 忽略掉所有的元素，只发出 error 或 completed 事件
 
@@ -646,7 +646,7 @@ ignoreElements 操作符将阻止 Observable 发出 next 事件，但是允许�
 
 如果你并不关心 Observable 的任何元素，你只想知道 Observable 在什么时候终止，那就可以使用 ignoreElements 操作符。
 
-### 我想创建一个新的 Observable 在原有的序列前面加入一些元素：[startWith](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/startWith.html)
+## 7、我想创建一个新的 Observable 在原有的序列前面加入一些元素：[startWith](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/startWith.html)
 
 将一些元素插入到序列的头部
 
@@ -684,7 +684,7 @@ Observable.of("🐶", "🐱", "🐭", "🐹")
 
 ```
 
-### 我想从 Observable 中收集元素，缓存这些元素之后在发出：[buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html)
+## 8、我想从 Observable 中收集元素，缓存这些元素之后在发出：[buffer](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/buffer.html)
 
 缓存元素，然后将缓存的元素集合，周期性的发出来
 
@@ -692,7 +692,7 @@ Observable.of("🐶", "🐱", "🐭", "🐹")
 
 buffer 操作符将缓存 Observable 中发出的新元素，当元素达到某个数量，或者经过了特定的时间，它就会将这个元素集合发送出来。
 
-### 我想将 Observable 拆分成多个 Observables：[window](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/window.html)
+## 9、我想将 Observable 拆分成多个 Observables：[window](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/window.html)
 
 将 Observable 分解为多个子 Observable，周期性的将子 Observable 发出来
 
@@ -711,7 +711,7 @@ groupBy 操作符将源 Observable 分解为多个子 Observable，然后将这�
 
 它会将元素通过某个键进行分组，然后将分组后的元素序列以 Observable 的形态发送出来。
 
-### 我想只接收Observable 中特定的元素
+## 10、我想只接收Observable 中特定的元素
 #### 发出唯一的元素：[single](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/single.html)
 
 限制 Observable 只有一个元素，否出发出一个 error 事件
@@ -719,7 +719,7 @@ groupBy 操作符将源 Observable 分解为多个子 Observable，然后将这�
 
 single 操作符将限制 Observable 只产生一个元素。如果 Observable 只有一个元素，它将镜像这个 Observable 。如果 Observable 没有元素或者元素数量大于一，它将产生一个 error 事件。
 
-### 我想重新从 Observable 中发出某些元素
+## 11、我想重新从 Observable 中发出某些元素
 
 #### 通过判定条件过滤出一些元素：[filter](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/filter.html)
 #### 仅仅发出头几个元素：[take](https://beeth0ven.github.io/RxSwift-Chinese-Documentation/content/decision_tree/take.html)
