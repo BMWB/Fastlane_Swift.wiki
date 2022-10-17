@@ -1,3 +1,7 @@
+
+![Product drawio](https://user-images.githubusercontent.com/17972497/196155113-bc48b3a3-d33f-4b6a-83da-1f3b006a739a.png)
+
+
 ## 一、StoreKit 1 存在的问题
 
 1. 苹果后台能否查看到退款的订单详情？
